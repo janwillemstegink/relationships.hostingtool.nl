@@ -390,7 +390,7 @@ function SwitchTranslation(translation)	{
 		document.getElementById("domain_created_at").textContent = "De datumvelden staan hier in een logische volgorde. Dit is ook eenvoudig in de JSON-array.";
 		document.getElementById("domain_latest_data_mutation_at").textContent = modified + "Verschillende mutatieniveaus: domeinobject (registry) versus contactobject (registrar).";
 		document.getElementById("domain_expiration_at").textContent = "Vervaldatumgrens van het domein, waarna de rechten van de registrar afnemen.";
-		document.getElementById("domain_lifecycle_phase").textContent = modified + "EPP → RDAPv2: 'redemptionPeriod' → 'recoverable'; 'pendingDelete' → 'pending_release'.";
+		document.getElementById("domain_lifecycle_phase").textContent = modified + "EPP → RDAPv2: 'redemptionPeriod' → 'recoverable'; 'pendingDelete' → 'releasing'.";
 		document.getElementById("domain_lifecycle_phase_until").textContent = modified;
 		document.getElementById("domain_applicable_grace").textContent = modified;
 		document.getElementById("domain_applicable_grace_until").textContent = modified;		
@@ -490,7 +490,7 @@ function SwitchTranslation(translation)	{
 		document.getElementById("domain_created_at").textContent = "The date fields are here in a logical order. This is also easy in the JSON array.";
 		document.getElementById("domain_latest_data_mutation_at").textContent = modified + "Distinct mutation layers: domain object (registry) vs contact object (registrar).";
 		document.getElementById("domain_expiration_at").textContent = "Domain expiration boundary, after which registrar rights decline.";
-		document.getElementById("domain_lifecycle_phase").textContent = modified + "EPP → RDAPv2: 'redemptionPeriod' → 'recoverable'; 'pendingDelete' → 'pending_release'.";
+		document.getElementById("domain_lifecycle_phase").textContent = modified + "EPP → RDAPv2: 'redemptionPeriod' → 'recoverable'; 'pendingDelete' → 'releasing'.";
 		document.getElementById("domain_lifecycle_phase_until").textContent = modified;
 		document.getElementById("domain_applicable_grace").textContent = modified;
 		document.getElementById("domain_applicable_grace_until").textContent = modified;
@@ -590,7 +590,7 @@ function SwitchTranslation(translation)	{
 		document.getElementById("domain_created_at").textContent = "Die Datumsfelder stehen hier in einer logischen Reihenfolge. Auch dies ist im JSON-Array einfach.";
 		document.getElementById("domain_latest_data_mutation_at").textContent = modified + "Unterschiedliche Mutationsebenen: Domainobjekt (Registry) versus Kontaktobjekt (Registrar).";
 		document.getElementById("domain_expiration_at").textContent = "Ablaufschwelle der Domain, nach der die Befugnisse des Registrars abnehmen.";
-		document.getElementById("domain_lifecycle_phase").textContent = modified + "EPP → RDAPv2: 'redemptionPeriod' → 'recoverable'; 'pendingDelete' → 'pending_release'.";
+		document.getElementById("domain_lifecycle_phase").textContent = modified + "EPP → RDAPv2: 'redemptionPeriod' → 'recoverable'; 'pendingDelete' → 'releasing'.";
 		document.getElementById("domain_lifecycle_phase_until").textContent = modified;
 		document.getElementById("domain_applicable_grace").textContent = modified;
 		document.getElementById("domain_applicable_grace_until").textContent = modified;		
@@ -690,7 +690,7 @@ function SwitchTranslation(translation)	{
 		document.getElementById("domain_created_at").textContent = "Les champs de date sont ici classés dans un ordre logique. C'est également facile dans le tableau JSON.";
 		document.getElementById("domain_latest_data_mutation_at").textContent = modified + "Niveaux de mutation distincts : objet domaine (registre) vs objet contact (registrar).";
 		document.getElementById("domain_expiration_at").textContent = "Limite d’expiration du domaine, après laquelle les droits du registrar diminuent.";
-		document.getElementById("domain_lifecycle_phase").textContent = modified + "EPP → RDAPv2: 'redemptionPeriod' → 'recoverable'; 'pendingDelete' → 'pending_release'.";
+		document.getElementById("domain_lifecycle_phase").textContent = modified + "EPP → RDAPv2: 'redemptionPeriod' → 'recoverable'; 'pendingDelete' → 'releasing'.";
 		document.getElementById("domain_lifecycle_phase_until").textContent = modified;
 		document.getElementById("domain_applicable_grace").textContent = modified;
 		document.getElementById("domain_applicable_grace_until").textContent = modified;		
