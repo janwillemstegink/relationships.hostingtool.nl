@@ -2,7 +2,7 @@
 //ini_set('display_errors', 1);
 //ini_set('display_startup_errors', 1);
 //error_reporting(E_ALL);
-//$_GET['domain'] = 'mÃ¼nchen.de';
+//$_GET['domain'] = 'münchen.de';
 //$_GET['domain'] = 'rdap.org';
 //$_GET['domain'] = 'france.fr';
 //$_GET['domain'] = 'icann.org';
@@ -10,7 +10,7 @@
 //$_GET['domain'] = 'eurid.eu';
 //$_GET['domain'] = 'denic.de';
 //$_GET['domain'] = 'internet.nl';
-//$_GET['domain'] = 'nic.vermÃ¶gensberater';
+//$_GET['domain'] = 'nic.vermögensberater';
 //$_GET['domain'] = 'teamblue.domains';
 //$_GET['domain'] = 'zeven-sprong.nl';
 
@@ -190,7 +190,7 @@ function interprete_remark($inputkey, $inputvalue) {
         $out .= '<strong>'.$esc($inputvalue).'</strong> ';
     }
     elseif ($inputkey === 'type' && $inputvalue !== '') {
-        // We'll add a colon, but weâ€™ll also include a cleanup step at the caller to strip it if nothing follows.
+        // We'll add a colon, but we’ll also include a cleanup step at the caller to strip it if nothing follows.
         $out .= '<em>'.$esc($inputvalue).'</em>: ';
     }
     elseif ($inputkey === 'description') {
@@ -977,10 +977,11 @@ function write_file($inputtld, $inputdomain, $inputmain, $inputurl) {
     	$arr['interface_notice']=implode(', ',$parts);
     	return $arr;
 	}
-	$response = stream_get_contents($fp);
-	fclose($fp);	
+	$response=stream_get_contents($fp);
+	$http_headers=stream_get_meta_data($fp)['wrapper_data']??[];
+	fclose($fp);
 	$http_code=null;
-	if (!empty($http_response_header)&&preg_match('#^HTTP/\S+\s+(\d{3})#',$http_response_header[0],$m))$http_code=(int)$m[1];
+if (!empty($http_headers)&&preg_match('#^HTTP/\S+\s+(\d{3})#',$http_headers[0],$m))$http_code=(int)$m[1];
 	$elapsed_seconds=microtime(true)-$start_monotonic;
 	$obs=($start_utc_iso?" at $start_utc_iso UTC":"").' in '.round($elapsed_seconds,2).' sec'.($server_seen?" observed from $server_seen":"");
 	if ($http_code === null) {$arr['interface_notice']="No HTTP status line$obs";return $arr;}

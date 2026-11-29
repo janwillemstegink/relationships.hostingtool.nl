@@ -1,10 +1,10 @@
 <?php
-//ini_set('display_errors', 1);
-//error_reporting(E_ALL);
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
 //$_GET['tld'] = 'nl';
 //$_GET['tld'] = 'vermögensberater';
 
-if (!empty($_GET['tld']))	{
+if (isset($_GET['tld']) && is_string($_GET['tld']) && $_GET['tld'] !== '')	{
 	if (strlen(trim($_GET['tld'])))	{
 		$tld = mb_strtolower(trim($_GET['tld']));
 		$tld = str_replace('http://','', $tld);
@@ -21,6 +21,11 @@ if (!empty($_GET['tld']))	{
 			$tld = mb_substr($tld, 0, $strpos);
 		}
 		$tld = value_to_ascii($tld);
+		if (!preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/D', $tld)) {
+			header('Content-Type: application/json; charset=UTF-8');
+			echo json_encode(['error' => 'Invalid TLD']);
+			exit;
+		}
 		header('Content-Type: application/json; charset=UTF-8');
 		echo json_encode(write_file($tld), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 		die();
@@ -42,22 +47,35 @@ function detect_country_code($inputdefault, $inputCC, $inputcc)	{
 
 function value_to_ascii(string $inputvalue): string	{
     $ascii = idn_to_ascii($inputvalue, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
-    return $ascii !== false ? strtolower($ascii) : strtolower($inputtld);
+    return $ascii !== false ? strtolower($ascii) : strtolower($inputvalue);
 }
 
 function value_to_unicode(string $inputvalue): string	{
     $unicode = idn_to_utf8($inputvalue, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
-    return $unicode !== false ? $unicode : $inputtld;
+    return $unicode !== false ? $unicode : $inputvalue;
 }
 
 function write_file($inputtld)	{
 	
 $tld_root_data_uri = 'https://rdap.iana.org/domain/'.$inputtld;
-$obj = json_decode(file_get_contents($tld_root_data_uri), true);
+$context = stream_context_create(['http' => ['timeout' => 30, 'ignore_errors' => true]]);
+$fp = @fopen($tld_root_data_uri, 'r', false, $context);
+if ($fp === false) return ['error' => 'IANA RDAP connection failed'];
+$response = stream_get_contents($fp);
+$meta = stream_get_meta_data($fp);
+fclose($fp);
+$http_code = null;
+foreach ($meta['wrapper_data'] ?? [] as $line) {
+    if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $m)) $http_code = (int)$m[1];
+}
+if ($meta['timed_out'] || $response === false) return ['error' => 'IANA RDAP read failed'];
+if ($http_code === null || $http_code < 200 || $http_code >= 300) return ['error' => 'IANA RDAP HTTP response: '.($http_code ?? 'unknown')];
+$obj = json_decode($response, true);
+if (!is_array($obj) || !is_string($obj['ldhName'] ?? null)) return ['error' => 'Invalid IANA RDAP response'];
 $governance_notices = '';	
 $tld_links = '';	
 $tld_ascii_name = $obj['ldhName'];
-$tld_unicode_name = $obj['unicodeName'];		
+$tld_unicode_name = $obj['unicodeName'] ?? value_to_unicode($tld_ascii_name);		
 $tld_statuses = '';	
 $tld_storage_model = '';
 $tld_response_model = '';
@@ -74,15 +92,15 @@ $nameservers_rdap_ds_digest_types = '';
 $nameservers_rdap_ds_digests = '';
 $entity_registrant = -1;
 $tld_registrant_formatted_name = '';
-foreach ($obj['entities'] ?? [] as $entity_index => $entity) {
-	foreach ($entity['roles'] ?? [] as $role) {
+foreach ((is_array($obj['entities'] ?? null) ? $obj['entities'] : []) as $entity_index => $entity) {
+	foreach ((is_array($entity['roles'] ?? null) ? $entity['roles'] : []) as $role) {
     	if ($role === 'registrant') {
         	$entity_registrant = $entity_index;
         	break 2;
         }
     }
 }
-if ($entity_registrant >= 0 && isset($obj['entities'][$entity_registrant]['vcardArray'][1])) {
+if ($entity_registrant >= 0 && is_array($obj['entities'][$entity_registrant]['vcardArray'][1] ?? null)) {
 	foreach ($obj['entities'][$entity_registrant]['vcardArray'][1] as $vcardField) {
     	if (($vcardField[0] ?? '') === 'fn') {
         	$tld_registrant_formatted_name = $vcardField[3] ?? '';
@@ -94,7 +112,7 @@ foreach($obj as $key1 => $value1) {
 	if ($key1 == 'status')	{	
 		$tld_statuses .= (is_array($value1)) ? implode(",<br />", $value1) : $value1;
 	}
-	foreach($value1 as $key2 => $value2) {
+	foreach((is_array($value1) ? $value1 : []) as $key2 => $value2) {
 		if ($key1 == 'secureDNS')	{
 			if ($key2 == 'delegationSigned') {
 				if ($value2 === true)	{
@@ -108,14 +126,14 @@ foreach($obj as $key1 => $value1) {
 				}	
 			}
 		}	
-		foreach($value2 as $key3 => $value3) {
+		foreach((is_array($value2) ? $value2 : []) as $key3 => $value3) {
 			if ($key1 == 'notices')	{
 				if (!is_array($value3))	{
-					$governance_notices .= $key2.': '.$key3.': '.$value3."<br />";		
+					$governance_notices .= $key2.': '.$key3.': '.(is_array($value3) ? json_encode($value3, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : $value3)."<br />";		
 				}
 			}				
 			if ($key1 == 'links')	{
-				$tld_links .= $key2.': '.$key3.': '.$value3."<br />";					
+				$tld_links .= $key2.': '.$key3.': '.(is_array($value3) ? json_encode($value3, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : $value3)."<br />";					
 			}
 			if ($key1 == 'nameservers')	{
 				if ($key3 == 'handle') {
@@ -128,24 +146,24 @@ foreach($obj as $key1 => $value1) {
 					$nameservers_unicode .= $key2.': '.$value3."<br />";
 				}
 				elseif ($key3 == 'status')	{
-					$nameservers_statuses .= $key2.': '.$value3[0]."<br />";	
+					$nameservers_statuses .= $key2.': '.($value3[0] ?? '')."<br />";	
 				}
 			}
 			if ($key1 == 'secureDNS')	{
 				if ($key2 == 'dsData') {
-					$nameservers_rdap_ds_key_tags .= $key3.': '.$value3['keyTag']."<br />";	
-					$nameservers_rdap_ds_algorithm_numbers .= $key3.': '.$value3['algorithm']."<br />";	
-					$nameservers_rdap_ds_digest_types .= $key3.': '.$value3['digestType']."<br />";	
-					$nameservers_rdap_ds_digests .= $key3.': '.$value3['digest']."<br />";
+					$nameservers_rdap_ds_key_tags .= $key3.': '.($value3['keyTag'] ?? '')."<br />";	
+					$nameservers_rdap_ds_algorithm_numbers .= $key3.': '.($value3['algorithm'] ?? '')."<br />";	
+					$nameservers_rdap_ds_digest_types .= $key3.': '.($value3['digestType'] ?? '')."<br />";	
+					$nameservers_rdap_ds_digests .= $key3.': '.($value3['digest'] ?? '')."<br />";
 				}				
 			}
-			foreach($value3 as $key4 => $value4) {
+			foreach((is_array($value3) ? $value3 : []) as $key4 => $value4) {
 				if ($key1 == 'notices')	{
 					if (!is_array($value4))	{
 						$governance_notices .= $key2.': '.$key3.': '.$key4.': '.$value4."<br />";				
 					}
 				}
-				foreach($value4 as $key5 => $value5) {
+				foreach((is_array($value4) ? $value4 : []) as $key5 => $value5) {
 					if ($key1 == 'notices')	{
 						if (!is_array($value5))	{
 							$governance_notices .= $key2.': '.$key3.': '.$key4.': '.$key5.': '.$value5."<br />";
@@ -161,7 +179,7 @@ foreach($obj as $key1 => $value1) {
 							}
 						}														
 					}
-					foreach($value5 as $key6 => $value6) {
+					foreach((is_array($value5) ? $value5 : []) as $key6 => $value6) {
 						if ($key1 == 'notices')	{
 							if (!is_array($value6))	{
 								$governance_notices .= $key2.': '.$key3.': '.$key4.': '.$key5.': '.$key6.': '.$value6."<br />";
@@ -564,7 +582,7 @@ elseif ($inputtld == 'org')	{
         {"function_identifier": "contract_holder", "function_legal_name": "Public Interest Registry (PIR)", "function_presented_name": null},
         {"function_identifier": "sponsoring_organization", "function_legal_name": null, "function_presented_name": null},
         {"function_identifier": "country_code_designated_manager", "function_legal_name": null, "function_presented_name": null},
-        {"function_identifier": "registry_operator", "\legal_name": "Public Interest Registry (PIR)", "function_presented_name": "Director of Operations, Compliance and Customer Support"},
+        {"function_identifier": "registry_operator", "function_legal_name": "Public Interest Registry (PIR)", "function_presented_name": "Director of Operations, Compliance and Customer Support"},
 		{"function_identifier": "backend_operator", "function_legal_name": "Public Interest Registry (PIR)", "function_presented_name": "Senior Director, DNS Infrastructure Group"}
     ]';	
 	$tld_data_usage_policy_uri = 'https://www.icann.org/privacy/tos';
@@ -575,12 +593,12 @@ $governance_delegation_uri = 'https://www.iana.org/domains/root/db/'.$inputtld.'
 $decoded = json_decode($function_json, true);
 $tld_functions = '';   
 foreach ($decoded as $function) {
-	if (strlen($function['function_legal_name']) or strlen($function['function_presented_name']))	{	
+	if (strlen($function['function_legal_name'] ?? '') or strlen($function['function_presented_name'] ?? ''))	{	
 		$tld_functions .= '<b>&bull; </b><em>'.$function['function_identifier'] . ':</em><br />';
-		if (strlen($function['function_legal_name']))	{
+		if (strlen($function['function_legal_name'] ?? ''))	{
 			$tld_functions .= 'legal_name: ' . $function['function_legal_name'] . '<br />';
 		}
-		if (strlen($function['function_presented_name']))	{
+		if (strlen($function['function_presented_name'] ?? ''))	{
 			$tld_functions .= 'presented_name: ' . $function['function_presented_name'] . '<br />';
 		}
 	}	
@@ -597,7 +615,7 @@ foreach ($decoded as $period) {
 		$operational_periods .= ', allowed ';
 		$operational_periods .= (is_array($period['allowed'])) ? implode(',', $period['allowed']): $period['allowed'];
 	}
-	if ($period['default'] == null and $period['allowed'] == null)	{
+	if ($period['default'] === null and $period['allowed'] === null)	{
 		$operational_periods .= ' n/a';
 	}	
 	$operational_periods .= '<br />';

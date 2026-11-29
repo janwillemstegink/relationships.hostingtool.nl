@@ -5,12 +5,12 @@
 //$_GET['domain'] = 'cyberfusion.nl';
 //$_GET['domain'] = 'example.tel';
 
-if (!empty($_GET['domain']))	{
+if (isset($_GET['domain']) && is_string($_GET['domain']) && $_GET['domain'] !== '')	{
 	if (strlen($_GET['domain']))	{
 		$domain = $_GET['domain'];
 		$batch = false;
 		if (!empty($_GET['batch']))	{
-			if (trim($_GET['batch'] == '1'))	{
+			if (is_string($_GET['batch']) && trim($_GET['batch']) === '1')	{
 				$batch = true;
 			}
 		}
@@ -49,8 +49,8 @@ else	{
 
 function detect_country_code($inputdefault, $inputCC, $inputcc)	{	
 	$outputcc = $inputdefault;
-	if (strlen($inputCC))	$outputcc = $inputCC.' "CC"=>"cc"';
-	if (strlen($inputcc))	$outputcc = $inputcc;
+	if (strlen($inputCC ?? ''))	$outputcc = $inputCC.' "CC"=>"cc"';
+	if (strlen($inputcc ?? ''))	$outputcc = $inputcc;
 	return $outputcc;
 }
 
@@ -103,15 +103,17 @@ function whoisQuery(string $server, string $query): string {
     $socket = @stream_socket_client('tcp://' . $addresses[0] . ':43', $errno, $errstr, 5);
     if (!$socket) return '';
     stream_set_timeout($socket, 8);
-    fwrite($socket, $query . "\r\n");
+    $request = $query . "\r\n";
+    if (fwrite($socket, $request) !== strlen($request)) {fclose($socket); return '';}
     $output = '';
     while (!feof($socket) && strlen($output) < 1048576) {
         $chunk = fread($socket, min(8192, 1048576 - strlen($output)));
         if ($chunk === false || $chunk === '') break;
         $output .= $chunk;
     }
+    $meta = stream_get_meta_data($socket);
     fclose($socket);
-    return $output;
+    return $meta['timed_out'] ? '' : $output;
 }
 
 function lookupWhois(string $domain): string {
@@ -151,8 +153,8 @@ function lookupWhois(string $domain): string {
             $b = preg_split('/\s+/', trim($b), 2);
             $cmp = strcasecmp($a[0], $b[0]);
             if ($cmp !== 0) return $cmp;
-            $ipA = inet_pton($a[1] ?? '') ?: '';
-            $ipB = inet_pton($b[1] ?? '') ?: '';
+            $ipA = filter_var($a[1] ?? '', FILTER_VALIDATE_IP) ? inet_pton($a[1]) : '';
+            $ipB = filter_var($b[1] ?? '', FILTER_VALIDATE_IP) ? inet_pton($b[1]) : '';
             return (strlen($ipA) <=> strlen($ipB)) ?: strcmp($ipA, $ipB);
         });
         array_splice($deduped, $start, $end - $start, $nameservers);
