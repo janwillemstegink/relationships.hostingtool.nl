@@ -200,7 +200,7 @@ function SwitchTranslation(translation)	{
 		document.getElementById("tld_statuses").textContent = modified;
 		document.getElementById("tld_storage_model").textContent = proposed;
 		document.getElementById("tld_response_model").textContent = proposed;
-		document.getElementById("tld_search_engine_deletion_phase_ready").textContent = proposed;
+		document.getElementById("tld_search_engine_releasing_status_ready").textContent = proposed;
 		document.getElementById("tld_services_uri").textContent = proposed;		
 		document.getElementById("tld_standardized_price_list_uri").textContent = proposed;
 		document.getElementById("tld_root_data_uri").textContent = modified;
@@ -255,7 +255,7 @@ function SwitchTranslation(translation)	{
 		document.getElementById("tld_statuses").textContent = modified;
 		document.getElementById("tld_storage_model").textContent = proposed + "Opslagmodel voor TLD-domeingegevens (thin of thick).";
 		document.getElementById("tld_response_model").textContent = proposed + "RDAP-responsmodel voor domeingegevens (thin, delegated of thick).";
-		document.getElementById("tld_search_engine_deletion_phase_ready").textContent = proposed + 'Of zoekmachines kunnen vertrouwen op de “pending delete”-fase om resultaten te verwijderen.';
+		document.getElementById("tld_search_engine_releasing_status_ready").textContent = proposed + "Of zoekmachines een mogelijke status 'releasing' kunnen gebruiken om geïndexeerde URL’s te verwijderen.";
 		document.getElementById("tld_services_uri").textContent = proposed + 'Een TLD-specifiek informatiemenu, beschikbaar onder een subdomein zoals "regmenu".';
 		document.getElementById("tld_standardized_price_list_uri").textContent = proposed + "Een machineleesbare gestandaardiseerde prijslijst zou de transparantie van registry-diensten ondersteunen.";
 		document.getElementById("tld_root_data_uri").textContent = modified + "Machineleesbare, informatieve root-TLD- en RDAP-gegevens.";
@@ -310,7 +310,7 @@ function SwitchTranslation(translation)	{
 		document.getElementById("tld_statuses").textContent = modified;
 		document.getElementById("tld_storage_model").textContent = proposed + "Storage model for TLD domain data (thin or thick).";
 		document.getElementById("tld_response_model").textContent = proposed + "RDAP response model for domain data (thin, delegated or thick).";
-		document.getElementById("tld_search_engine_deletion_phase_ready").textContent = proposed + 'Whether search engines can rely on the “pending delete” phase to remove results.';
+		document.getElementById("tld_search_engine_releasing_status_ready").textContent = proposed + "Whether search engines can use a possible 'releasing' status to remove indexed URLs.";
 		document.getElementById("tld_services_uri").textContent = proposed + 'A TLD specific information menu, available under a subdomain such as "regmenu".';
 		document.getElementById("tld_standardized_price_list_uri").textContent = proposed + "A machine-readable standardized price list would support registry transparency.";
 		document.getElementById("tld_root_data_uri").textContent = modified + "Machine-readable, informative root TLD and RDAP data.";
@@ -371,7 +371,7 @@ function SwitchTranslation(translation)	{
 		document.getElementById("tld_services_uri").textContent = proposed + 'Ein TLD-spezifisches Informationsmenü, verfügbar unter einer Subdomäne wie "regmenu".';
 		document.getElementById("tld_data_usage_policy_uri").textContent = proposed + "Eingeschränkte Nutzung. Interpretation hängt vom TLD- und RDAP-Kontext ab.";
 		document.getElementById("tld_privacy_policy_uri").textContent = proposed;		
-		document.getElementById("tld_search_engine_deletion_phase_ready").textContent = proposed + "Ob Suchmaschinen sich auf die 'Pending-Delete-Phase' verlassen können, um Ergebnisse zu entfernen.";
+		document.getElementById("tld_search_engine_releasing_status_ready").textContent = proposed + "Ob Suchmaschinen einen möglichen Status 'releasing' verwenden können, um indexierte URLs zu entfernen.";
 		document.getElementById("tld_functions").textContent = proposed + "Ein formales Funktions-Adressierbarkeitsmodell unterscheidet rechtliche und dargestellte Identitäten.";
 		document.getElementById("tld_accepted_workload").textContent = proposed + "Dieses Modell unterstützt die Modernisierung der IANA-Datenbanktabellen."; 
 		document.getElementById("tld_relationships").textContent = proposed;
@@ -420,7 +420,7 @@ function SwitchTranslation(translation)	{
 		document.getElementById("tld_statuses").textContent = modified;
 		document.getElementById("tld_storage_model").textContent = proposed + "Mode de stockage des données de domaine du TLD (thin ou thick).";
 		document.getElementById("tld_response_model").textContent = proposed + "Mode de réponse RDAP pour les données de domaine (thin, delegated ou thick).";
-		document.getElementById("tld_search_engine_deletion_phase_ready").textContent = proposed + "Si les moteurs de recherche peuvent se fier à la phase 'pending delete' pour supprimer des résultats.";
+		document.getElementById("tld_search_engine_releasing_status_ready").textContent = proposed + "Si les moteurs de recherche peuvent exploiter un éventuel statut 'releasing' pour désindexer les URL.";
 		document.getElementById("tld_services_uri").textContent = proposed + "Un menu d'informations spécifique au TLD, disponible sous un sous-domaine tel que 'regmenu'.";
 		document.getElementById("tld_standardized_price_list_uri").textContent = proposed + "Une liste de prix standardisée lisible par machine soutiendrait la transparence des services de registre.";
 		document.getElementById("tld_root_data_uri").textContent = modified + "Données TLD racine et RDAP lisibles par machine et informatives.";
@@ -510,7 +510,7 @@ if (true or $pd == mb_strtolower($data[$pd]['domain']['ascii_name']) or empty($d
 	$html_text .= '<tr id="394" style="display:none"><td>tld_statuses</td><td> '.$data[$pd]['tld']['statuses'].'</td><td id="tld_statuses"></td><td></td></tr>';
 	$html_text .= '<tr id="395" style="display:none"><td>tld_storage_model</td><td> '.$data[$pd]['tld']['storage_model'].'</td><td id="tld_storage_model"></td><td></td></tr>';
 	$html_text .= '<tr id="396" style="display:none"><td>tld_response_model</td><td> '.$data[$pd]['tld']['response_model'].'</td><td id="tld_response_model"></td><td></td></tr>';
-	$html_text .= '<tr id="397" style="display:none"><td>tld_search_engine_deletion_phase_ready</td><td>'.$data[$pd]['tld']['search_engine_deletion_phase_ready'].'</td><td id="tld_search_engine_deletion_phase_ready"></td><td></td></tr>';	
+	$html_text .= '<tr id="397" style="display:none"><td>tld_search_engine_releasing_status_ready</td><td>'.$data[$pd]['tld']['search_engine_releasing_status_ready'].'</td><td id="tld_search_engine_releasing_status_ready"></td><td></td></tr>';	
 	$html_text .= '<tr><td><button style="cursor:pointer;font-size:0.8rem" onclick="SwitchDisplay(41)">TLD URIs +/-</button></td><td></td><td></td><td>data partial</td></tr>';	
 	$html_text .= '<tr id="411" style="display:table-row"><td>tld_services_uri</td><td>'.((!empty($data[$pd]['tld']['services_uri'])) ? '<a href='.$data[$pd]['tld']['services_uri'].' target="_blank">TLD Services</a>' : '').'</td><td id="tld_services_uri"></td><td></td></tr>';
 	$html_text .= '<tr id="412" style="display:table-row"><td>tld_standardized_price_list_uri</td><td>'.((!empty($data[$pd]['tld']['standardized_price_list_uri'])) ? '<a href='.$data[$pd]['tld']['standardized_price_list_uri'].' target="_blank">TLD Prices</a>' : '').'</td><td id="tld_standardized_price_list_uri"></td><td></td></tr>';

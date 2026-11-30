@@ -205,7 +205,7 @@ $tld_type = '';
 $tld_services_uri = '';	
 $tld_data_usage_policy_uri = '';
 $tld_privacy_policy_uri = '';	
-$tld_search_engine_deletion_phase_ready = 'n/a';	
+$tld_search_engine_releasing_status_ready = 'n/a';	
 $function_json = '[]';
 $function_json = '[
 {"function_sequence": 10,"function_identifier": "contracting_authority"},
@@ -745,7 +745,7 @@ $arr[$inputtld]['tld']['unicode_name'] = $tld_unicode_name;
 $arr[$inputtld]['tld']['statuses'] = $tld_statuses;
 $arr[$inputtld]['tld']['storage_model'] = $tld_storage_model;
 $arr[$inputtld]['tld']['response_model'] = $tld_response_model;
-$arr[$inputtld]['tld']['search_engine_deletion_phase_ready'] = $tld_search_engine_deletion_phase_ready;
+$arr[$inputtld]['tld']['search_engine_releasing_status_ready'] = $tld_search_engine_releasing_status_ready;
 	
 $arr[$inputtld]['tld']['services_uri'] = $tld_services_uri;	
 $arr[$inputtld]['tld']['root_data_uri'] = $tld_root_data_uri;
