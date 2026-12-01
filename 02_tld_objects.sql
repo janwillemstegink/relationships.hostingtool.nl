@@ -135,7 +135,7 @@ CREATE TABLE IF NOT EXISTS tlds (
     tld_statuses TEXT[],
 	tld_storage_model TEXT[],
 	tld_response_model TEXT[],
-	tld_search_engine_deletion_phase_ready BOOLEAN NOT NULL DEFAULT FALSE,
+	tld_search_engine_releasing_status_ready BOOLEAN NOT NULL DEFAULT FALSE,
 	tld_services_uri JSONB DEFAULT '[]'::jsonb,
 	tld_standardized_price_list_uri JSONB DEFAULT '[]'::jsonb,
     tld_delegation_uri JSONB DEFAULT '[]'::jsonb,
