@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS domains (
     domain_source_handle TEXT,
     domain_ascii_name VARCHAR(511) NOT NULL,
     domain_unicode_name VARCHAR(511) NOT NULL,
+	domain_cased_name VARCHAR(511) DEFAULT NULL,	
 	domain_next_apex BOOLEAN,
     domain_statuses TEXT[],
 	domain_policy_statuses TEXT[],
